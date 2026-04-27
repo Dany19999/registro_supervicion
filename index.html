@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Registro - DB Darwin</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; margin: 0; display: flex; }
+        .sidebar { width: 260px; background-color: #2c3e50; color: white; min-height: 100vh; padding: 20px; }
+        .sidebar h2 { color: #1abc9c; font-size: 1.1rem; text-align: center; border-bottom: 1px solid #34495e; padding-bottom: 15px; }
+        .sidebar button { width: 100%; background: none; border: none; color: #bdc3c7; padding: 12px; text-align: left; cursor: pointer; transition: 0.3s; border-radius: 5px; margin-bottom: 5px; }
+        .sidebar button:hover, .sidebar button.active { background-color: #34495e; color: white; }
+        .sidebar button.active { border-left: 4px solid #1abc9c; }
+        
+        .main-content { flex-grow: 1; padding: 40px; }
+        .form-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); max-width: 700px; margin: 0 auto; display: none; }
+        .form-card.active { display: block; }
+        
+        h3 { margin-top: 0; color: #2c3e50; border-bottom: 2px solid #1abc9c; padding-bottom: 10px; margin-bottom: 25px; }
+        .form-group { margin-bottom: 15px; display: flex; flex-direction: column; }
+        label { font-weight: 600; margin-bottom: 5px; font-size: 14px; color: #444; }
+        input, select, textarea { padding: 10px; border: 1px solid #dcdde1; border-radius: 6px; font-size: 15px; }
+        
+        .btn-submit { background-color: #1abc9c; color: white; border: none; padding: 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px; transition: 0.3s; }
+        .btn-submit:hover { background-color: #16a085; }
+        
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>SISTEMA DARWIN</h2>
+        <button onclick="switchTab(this, 'tab-accion')" class="active">Acciones</button>
+        <button onclick="switchTab(this, 'tab-actividad')">Actividades</button>
+        <button onclick="switchTab(this, 'tab-detalle')">Detalle Registro</button>
+        <button onclick="switchTab(this, 'tab-ubicacion')">Ubicación (Provincias/Distritos)</button>
+        <button onclick="switchTab(this, 'tab-personal')">Agentes y Transporte</button>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="tab-accion" class="form-card active">
+            <h3>Gestión de Acciones</h3>
+            <form action="/save-accion" method="POST">
+                <div class="form-group">
+                    <label>Nombre de la Acción General:</label>
+                    <input type="text" name="nom_ac" placeholder="Ej: Patrullaje" required>
+                </div>
+                <div class="form-group">
+                    <label>Acción Específica (Descripción):</label>
+                    <textarea name="desc_ae" rows="3" placeholder="Detalle de la acción específica..."></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Guardar Acción</button>
+            </form>
+        </div>
+
+        <div id="tab-actividad" class="form-card">
+            <h3>Registro de Actividades</h3>
+            <form action="/save-actividad" method="POST">
+                <div class="form-group">
+                    <label>Nombre de la Actividad:</label>
+                    <input type="text" name="nom_act" required>
+                </div>
+                <div class="form-group">
+                    <label>Fecha Programada:</label>
+                    <input type="date" name="fec_act">
+                </div>
+                <button type="submit" class="btn-submit">Registrar Actividad</button>
+            </form>
+        </div>
+
+        <div id="tab-detalle" class="form-card">
+            <h3>Detalle del Registro de Supervisión</h3>
+            <form action="/save-detalle" method="POST">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Cantidad/Valor:</label>
+                        <input type="number" name="cantidad" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Estado:</label>
+                        <select name="estado">
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Observaciones:</label>
+                    <textarea name="observacion" rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Finalizar Registro</button>
+            </form>
+        </div>
+
+        <div id="tab-ubicacion" class="form-card">
+            <h3>Zonas Geográficas</h3>
+            <form action="/save-zona" method="POST">
+                <div class="form-group">
+                    <label>Provincia:</label>
+                    <input type="text" name="nom_prov" placeholder="Nombre de la Provincia">
+                </div>
+                <div class="form-group">
+                    <label>Distrito:</label>
+                    <input type="text" name="nom_dist" placeholder="Nombre del Distrito">
+                </div>
+                <button type="submit" class="btn-submit">Guardar Ubicación</button>
+            </form>
+        </div>
+
+        <div id="tab-personal" class="form-card">
+            <h3>Agentes y Logística</h3>
+            <form action="/save-personal" method="POST">
+                <div class="form-group">
+                    <label>Tipo de Agente:</label>
+                    <select name="id_ta">
+                        <option value="1">Serenazgo</option>
+                        <option value="2">Policía Nacional</option>
+                        <option value="3">Fiscalizador</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Medio de Transporte:</label>
+                    <input type="text" name="desc_tt" placeholder="Ej: Camioneta placa ABC-123">
+                </div>
+                <button type="submit" class="btn-submit">Registrar Personal</button>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        function switchTab(btn, tabId) {
+            document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.form-card').forEach(card => card.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+    </script>
+</body>
+</html>
